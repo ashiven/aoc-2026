@@ -2,27 +2,29 @@ import Data.Char
 import Data.List
 
 main = do
-  program <- readFile $ "input.txt"
-  let program' = filter (not . isSpace) program
+  content <- readFile $ "input.txt"
+  let program = filter (not . isSpace) content
 
-  -- expected: 11
-  let p1 = ['r', 'o', 'y', 'g', 'b', 'v']
-  -- expected: 30
-  let p2 = ['v', 'b', 'g', 'y', 'o', 'r']
-  -- expected: 35
-  let p3 = ['v', 'v', 'v', 'v', 'v', 'v']
+  let p1 = "roygbv"
+  let p2 = "vbgyor"
+  let p3 = "vvvvvv"
 
-  let distance = foldl nextDist 0 program'
+  let distance = calcDist program
   putStrLn $ "Part 1: " ++ show distance
 
   -- Part 2:
-  -- sort input descending with weights: r: 6, v: 5, b: 4, g: 3, y: 2, o: 1
-  -- then calculate distance of the resulting program
+  -- - sort input descending with weights: r: 6, v: 5, b: 4, g: 3, y: 2, o: 1
+  -- - then calculate distance of the resulting program
 
   let p1 = "vrvbvg"
   let p2 = "groovyyoyo"
   let p3 = "roygbvroygbvroygbv"
 
+  let distance = calcDist $ sortProg program
+  putStrLn $ "Part 2: " ++ show distance
+
+sortProg :: String -> String
+sortProg program =
   let weights =
         reverse . sort $
           map
@@ -34,9 +36,8 @@ main = do
                 'y' -> 2
                 'o' -> 1
             )
-            program'
-
-  let program'' =
+            program
+      programSorted =
         map
           ( \c -> case c of
               6 -> 'r'
@@ -47,9 +48,11 @@ main = do
               1 -> 'o'
           )
           weights
+   in programSorted
 
-  let distance = foldl nextDist 0 program''
-  putStrLn $ "Part 2: " ++ show distance
+calcDist :: String -> Int
+calcDist program =
+  foldl nextDist 0 program
 
 nextDist :: Int -> Char -> Int
 nextDist distance color =
