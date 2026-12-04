@@ -1,7 +1,9 @@
+import Data.Char
 import Data.List
 
 main = do
   program <- readFile $ "input.txt"
+  let program' = filter (not . isSpace) program
 
   -- expected: 11
   let p1 = ['r', 'o', 'y', 'g', 'b', 'v']
@@ -11,7 +13,7 @@ main = do
   let p3 = ['v', 'v', 'v', 'v', 'v', 'v']
 
   let distance = 0
-  let distance' = foldl nextDist distance program
+  let distance' = foldl nextDist distance program'
   putStrLn $ "Part 1: " ++ show distance'
 
 nextDist :: Int -> Char -> Int
