@@ -12,30 +12,40 @@ main = do
   let g1 = "#.#.#.....#.#.#.....#.#.#"
   let g2 = "#########################"
 
-  let squares = calcSquares grid
+  let squares = calcSquares squaresGrid grid
   putStrLn $ "Part 1: " ++ show squares
 
 -- - Sums up the squares at every index in the grid
-calcSquares :: [Char] -> Int
-calcSquares grid = foldl (\acc i -> acc + squaresAtIdx i grid) 0 [0 .. (length grid) - 1]
+calcSquares :: (Int -> Int -> [Char] -> Int) -> [Char] -> Int
+calcSquares squares grid = foldl (\acc i -> acc + squaresAtIdx squares i grid) 0 [0 .. (length grid) - 1]
 
 -- - Iterates over all possible side lengths x of squares at i starting from 2 -> 3 -> 4 ...
 --   until the index of the lower right corner of the square would exceed the length of the input list
 -- - Whenever all four corners contain the char '#' the count is incremented by one
-squaresAtIdx :: Int -> [Char] -> Int
-squaresAtIdx i grid =
+squaresAtIdx :: (Int -> Int -> [Char] -> Int) -> Int -> [Char] -> Int
+squaresAtIdx squares i grid =
   let gridSize = floor $ sqrt $ fromIntegral $ (length grid)
       maxVertical = gridSize - (i `div` gridSize)
       maxHorizontal = gridSize - (i `mod` gridSize)
       maxSide = min maxVertical maxHorizontal
       sideLengths = [2 .. maxSide]
-   in foldl (\acc x -> acc + (fromEnum $ isSquare i x grid)) 0 sideLengths
+   in foldl (\acc x -> acc + (squares i x grid)) 0 sideLengths
 
-isSquare :: Int -> Int -> [Char] -> Bool
-isSquare i x grid =
+squaresGrid :: Int -> Int -> [Char] -> Int
+squaresGrid i x grid =
   let gridSize = floor $ sqrt $ fromIntegral $ (length grid)
       ul = i
       ur = i + (x - 1)
       ll = i + (x - 1) * gridSize
       lr = i + (x - 1) + (x - 1) * gridSize
-   in grid !! ul == '#' && grid !! ur == '#' && grid !! ll == '#' && grid !! lr == '#'
+   in fromEnum $ grid !! ul == '#' && grid !! ur == '#' && grid !! ll == '#' && grid !! lr == '#'
+
+-- TODO: Iterate over the sides to capture every rotated square
+squaresRot :: Int -> Int -> [Char] -> Int
+squaresRot i x grid =
+  let gridSize = floor $ sqrt $ fromIntegral $ (length grid)
+      ul = i
+      ur = i + (x - 1)
+      ll = i + (x - 1) * gridSize
+      lr = i + (x - 1) + (x - 1) * gridSize
+   in fromEnum $ grid !! ul == '#' && grid !! ur == '#' && grid !! ll == '#' && grid !! lr == '#'
