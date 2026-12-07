@@ -37,4 +37,4 @@ symbolToFunc ['[', '/', n, ']']
 symbolToFunc ['[', a, '-', '>', b, ']']
   | isDigit a && isDigit b = (\x -> read $ T.unpack $ T.replace (T.singleton a) (T.singleton b) (T.pack $ show x))
 symbolToFunc ['[', 'o', 'c', 't', ']'] = (\x -> read $ showOct x "")
-symbolToFunc ['[', 'b', 'k', 's', 'p', ']'] = (\x -> read $ reverse $ drop 1 $ reverse $ show x) -- TODO: in case of 1 digit go to 0
+symbolToFunc ['[', 'b', 'k', 's', 'p', ']'] = (\x -> if x < 10 then 0 else read $ reverse $ drop 1 $ reverse $ show x)
