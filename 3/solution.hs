@@ -1,3 +1,4 @@
+import Data.Array
 import Data.Char
 
 -- all starting at index 0
@@ -7,7 +8,8 @@ import Data.Char
 
 main = do
   content <- readFile "input.txt"
-  let grid = filter (not . isSpace) content
+  let gridList = filter (not . isSpace) content
+  let grid = listArray (0, length gridList - 1) gridList
 
   let g1 = "#.#.#.....#.#.#.....#.#.#"
   let g2 = "#########################"
@@ -25,13 +27,13 @@ main = do
   putStrLn $ "Part 2: " ++ show squares
 
 -- - Sums up the squares at every index in the grid
-calcSquares :: (Int -> Int -> [Char] -> Int) -> [Char] -> Int
+calcSquares :: (Int -> Int -> Array Int Char -> Int) -> Array Int Char -> Int
 calcSquares squares grid = foldl' (\acc i -> acc + squaresAtIdx squares i grid) 0 [0 .. (length grid) - 1]
 
 -- - Iterates over all possible side lengths x of squares at i starting from 2 -> 3 -> 4 ...
 --   until the index of the lower right corner of the square would exceed the length of the input list
 -- - Whenever all four corners contain the char '#' the count is incremented by one
-squaresAtIdx :: (Int -> Int -> [Char] -> Int) -> Int -> [Char] -> Int
+squaresAtIdx :: (Int -> Int -> Array Int Char -> Int) -> Int -> Array Int Char -> Int
 squaresAtIdx squares i grid =
   let gridSize = floor $ sqrt $ fromIntegral $ (length grid)
       maxVertical = gridSize - (i `div` gridSize)
@@ -40,17 +42,16 @@ squaresAtIdx squares i grid =
       sideLengths = [2 .. maxSide]
    in foldl' (\acc x -> acc + (squares i x grid)) 0 sideLengths
 
-squaresGrid :: Int -> Int -> [Char] -> Int
+squaresGrid :: Int -> Int -> Array Int Char -> Int
 squaresGrid i x grid =
   let gridSize = floor $ sqrt $ fromIntegral $ (length grid)
       ul = i
       ur = i + (x - 1)
       ll = i + (x - 1) * gridSize
       lr = i + (x - 1) + (x - 1) * gridSize
-   in fromEnum $ grid !! ul == '#' && grid !! ur == '#' && grid !! ll == '#' && grid !! lr == '#'
+   in fromEnum $ grid ! ul == '#' && grid ! ur == '#' && grid ! ll == '#' && grid ! lr == '#'
 
--- TODO: Iterate over the sides to capture every rotated square
-squaresRot :: Int -> Int -> [Char] -> Int
+squaresRot :: Int -> Int -> Array Int Char -> Int
 squaresRot i x grid =
   let gridSize = floor $ sqrt $ fromIntegral $ (length grid)
    in foldl'
@@ -59,7 +60,7 @@ squaresRot i x grid =
                 ur = i + (x - 1) + gridSize * (r - 1)
                 ll = i + (x - 1) * gridSize - gridSize * (r - 1)
                 lr = i + (x - 1) + (x - 1) * gridSize - (r - 1)
-             in acc + (fromEnum $ grid !! ul == '#' && grid !! ur == '#' && grid !! ll == '#' && grid !! lr == '#')
+             in acc + (fromEnum $ grid ! ul == '#' && grid ! ur == '#' && grid ! ll == '#' && grid ! lr == '#')
         )
         0
         [1 .. x - 1]
