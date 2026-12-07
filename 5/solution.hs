@@ -1,4 +1,5 @@
 import Data.Char
+import Data.Set qualified as Set
 import Data.Text qualified as T
 import Numeric
 
@@ -20,10 +21,11 @@ main = do
   -- then iterate over the collected compositions and apply them to 0 and collect their results in a set
   -- finally compute the sum of the set
 
-  let acc = []
-  -- let comps = foldl' (.) acc funcs
-
-  putStrLn $ "Part 1: " ++ "Result"
+  let comps = []
+  let comps' = foldl' (\accOuter f -> foldl' (\accInner g -> accInner ++ [f . g]) accOuter funcs) comps funcs
+  let comps'' = foldl' (\accOuter fg -> foldl' (\accInner h -> accInner ++ [fg . h]) accOuter funcs) comps comps'
+  let res = sum $ Set.fromList $ map (\f -> f 0) comps''
+  putStrLn $ "Part 1: " ++ show res
 
 symbolToFunc :: String -> (Int -> Int)
 symbolToFunc ['[', n, ']']
@@ -35,4 +37,4 @@ symbolToFunc ['[', '/', n, ']']
 symbolToFunc ['[', a, '-', '>', b, ']']
   | isDigit a && isDigit b = (\x -> read $ T.unpack $ T.replace (T.singleton a) (T.singleton b) (T.pack $ show x))
 symbolToFunc ['[', 'o', 'c', 't', ']'] = (\x -> read $ showOct x "")
-symbolToFunc ['[', 'b', 'k', 's', 'p', ']'] = (\x -> read $ reverse $ drop 1 $ reverse $ show x)
+symbolToFunc ['[', 'b', 'k', 's', 'p', ']'] = (\x -> read $ reverse $ drop 1 $ reverse $ show x) -- TODO: in case of 1 digit go to 0
