@@ -38,3 +38,10 @@ symbolToFunc ['[', a, '-', '>', b, ']']
   | isDigit a && isDigit b = (\x -> read $ T.unpack $ T.replace (T.singleton a) (T.singleton b) (T.pack $ show x))
 symbolToFunc ['[', 'o', 'c', 't', ']'] = (\x -> read $ showOct x "")
 symbolToFunc ['[', 'b', 'k', 's', 'p', ']'] = (\x -> if x < 10 then 0 else read $ reverse $ drop 1 $ reverse $ show x)
+
+-- TODO: memoization/visited , consider non-terminating paths, complexity of recursion etc.
+applyFuncs :: Int -> Int -> [Int -> Int] -> Int
+applyFuncs prev curr funcs =
+  if curr `div` 10000 >= 1
+    then prev
+    else foldl' (\acc f -> acc + applyFuncs curr (f curr) funcs) 0 funcs
