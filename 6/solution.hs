@@ -3,6 +3,7 @@ import Control.Monad.ST
 import Data.Array
 import Data.Array.ST
 import Data.List
+import Data.Map qualified as Map
 
 main = do
   putStrLn "Hello"
@@ -11,14 +12,14 @@ main = do
 -- the maximum distance a vertex has to any other vertex is its eccentricity
 -- the vertex with the smallest eccentricity is the central vertex
 
-calcEccentricities :: [(Int, Int)] -> Array Int Int
+calcEccentricities :: [(Int, Int)] -> Map.Map Int Int
 calcEccentricities edges =
   let vertices = uniqueIds edges
       sizeV = length vertices
       dist = calcDists edges
       inf = 10 ^ 6
-   in runST $ do
-        ecc <- newArray (0, sizeV + 1) inf :: ST s (STArray s Int Int)
+   in Map.fromList $ assocs $ runST $ do
+        ecc <- newArray (0, sizeV) inf :: ST s (STArray s Int Int)
         ecc' <-
           foldM
             ( \acc v -> do
