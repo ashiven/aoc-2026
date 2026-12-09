@@ -11,6 +11,25 @@ main = do
 -- the maximum distance a vertex has to any other vertex is its eccentricity
 -- the vertex with the smallest eccentricity is the central vertex
 
+calcEccentricities :: [(Int, Int)] -> Array Int Int
+calcEccentricities edges =
+  let vertices = uniqueIds edges
+      sizeV = length vertices
+      dist = calcDists edges
+      inf = 10 ^ 6
+   in runST $ do
+        ecc <- newArray (0, sizeV + 1) inf :: ST s (STArray s Int Int)
+        ecc' <-
+          foldM
+            ( \acc v -> do
+                let distsOfV = filter (\((a, b), d) -> a == v || b == v) $ assocs dist
+                writeArray acc v (maximum (map snd distsOfV))
+                return acc
+            )
+            ecc
+            vertices
+        freeze ecc'
+
 -- using Floyd-Warshall algorithm
 calcDists :: [(Int, Int)] -> Array (Int, Int) Int
 calcDists edges =
