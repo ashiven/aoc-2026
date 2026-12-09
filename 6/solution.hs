@@ -1,4 +1,4 @@
-import Control.Monad (foldM)
+import Control.Monad (foldM, when)
 import Control.Monad.ST
 import Data.Array
 import Data.Array.ST
@@ -35,8 +35,27 @@ calcDists edges =
             )
             dist'
             vertices
-        -- TODO: triple loop
-        dist''' <- newArray ((0, 0), (sizeV - 1, sizeV - 1)) inf :: ST s (STArray s (Int, Int) Int)
+        dist''' <-
+          foldM
+            ( \acc k ->
+                foldM
+                  ( \acc' i ->
+                      foldM
+                        ( \acc'' j -> do
+                            dij <- readArray acc'' (i, j)
+                            dik <- readArray acc'' (i, k)
+                            dkj <- readArray acc'' (k, j)
+                            when (dij > dik + dkj) $ writeArray acc'' (i, j) (dik + dkj)
+                            return acc''
+                        )
+                        acc'
+                        [0 .. sizeV - 1]
+                  )
+                  acc
+                  [0 .. sizeV - 1]
+            )
+            dist''
+            [0 .. sizeV - 1]
         freeze dist'''
 
 uniqueIds :: [(Int, Int)] -> [Int]
